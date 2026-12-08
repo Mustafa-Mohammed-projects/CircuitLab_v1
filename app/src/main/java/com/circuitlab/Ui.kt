@@ -2,6 +2,11 @@ package com.circuitlab
 
 import android.graphics.Paint
 import android.widget.Toast
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
@@ -137,10 +142,10 @@ fun ProjectsDialog(circuit: Circuit, curName: String, code: String, onLoad: (Str
                         IconButton(onClick = { Store.delete(ctx, o.getString("name")); saved = Store.list(ctx) }) { Icon(Icons.Default.Delete, null) }
                     }
                 }
-                item {
+                item { Column {
                     OutlinedTextField(name, { name = it }, label = { Text(t("Project name", "اسم المشروع")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Button(onClick = { if (name.isNotBlank()) { Store.save(ctx, circuit.toJson(name.trim(), code)); saved = Store.list(ctx); Toast.makeText(ctx, t("Saved", "تم الحفظ"), Toast.LENGTH_SHORT).show() } }, Modifier.fillMaxWidth()) { Icon(Icons.Default.Save, null); Spacer(Modifier.width(6.dp)); Text(t("Save current project", "حفظ المشروع الحالي")) }
-                }
+                } }
             }
         },
         confirmButton = { TextButton(onClick = onClose) { Text(t("Close", "إغلاق")) } }
@@ -164,7 +169,7 @@ fun CircuitScreen(circuit: Circuit, sim: Sim) {
     val ar = AppState.lang == "ar"
     val paint = remember { Paint(Paint.ANTI_ALIAS_FLAG) }
     val inf = rememberInfiniteTransition(label = "p")
-    val phase by inf.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween(800, easing = androidx.compose.animation.core.LinearEasing)), label = "ph")
+    val phase by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(800, easing = LinearEasing)), label = "ph")
 
     fun pinAt(w: Offset, r: Float): Pair<Comp, Int>? {
         for (c in circuit.comps.asReversed()) for ((i, pn) in c.def.pins.withIndex()) if (hypot(w.x - (c.x + pn.x), w.y - (c.y + pn.y)) < r) return c to i
@@ -355,7 +360,7 @@ fun CodeScreen(code: String, onChange: (String) -> Unit, sim: Sim) {
         val vs = rememberScrollState(); val hs = rememberScrollState()
         Row(Modifier.weight(1f).verticalScroll(vs).padding(top = 6.dp)) {
             Text((1..max(1, tf.text.lines().size)).joinToString("\n"), style = style.copy(color = Color.Gray), modifier = Modifier.width(36.dp).padding(end = 6.dp), textAlign = androidx.compose.ui.text.style.TextAlign.End)
-            BasicTextField(tf, { tf = it; onChange(it.text) }, textStyle = style, softWrap = false, cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            BasicTextField(tf, { tf = it; onChange(it.text) }, textStyle = style, cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                 visualTransformation = remember(dark) { VisualTransformation { TransformedText(highlight(it.text, dark), OffsetMapping.Identity) } },
                 modifier = Modifier.weight(1f).horizontalScroll(hs).defaultMinSize(minWidth = 400.dp, minHeight = 300.dp))
         }

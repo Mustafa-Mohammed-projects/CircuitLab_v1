@@ -290,7 +290,7 @@ class Interp(val sim: Sim, src: String, val rn: Run) {
             }
             "break" -> { p++; exp(";"); return { _: Scope -> throw BrkEx() } }
             "continue" -> { p++; exp(";"); return { _: Scope -> throw CntEx() } }
-            "return" -> { p++; val e = if (isOp(";")) null else expr(); exp(";"); return { s: Scope -> throw RetEx(e?.ev(s)) } }
+            "return" -> { p++; val e = if (isOp(";")) null else expr(); exp(";"); return { s: Scope -> throw RetEx(if (e != null) e.ev(s) else null) } }
         }
         if (isTypeStart()) return decl()
         val e = expr(); exp(";")
@@ -425,7 +425,8 @@ class Interp(val sim: Sim, src: String, val rn: Run) {
     }
 
     fun builtin(nm: String, a: List<Any?>, line: Int): Any? {
-        fun L(i: Int) = toL(a.getOrNull(i)); fun D(i: Int) = toD(a.getOrNull(i))
+        fun L(i: Int): Long = toL(a.getOrNull(i))
+        fun D(i: Int): Double = toD(a.getOrNull(i))
         return when (nm) {
             "pinMode" -> { sim.pinMode(L(0).toInt(), L(1).toInt()); null }
             "digitalWrite" -> { sim.dWrite(L(0).toInt(), if (L(1) != 0L) 255 else 0); null }

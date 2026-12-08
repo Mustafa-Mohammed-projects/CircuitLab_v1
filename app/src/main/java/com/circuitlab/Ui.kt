@@ -271,7 +271,7 @@ fun CircuitScreen(circuit: Circuit, sim: Sim) {
         Column(Modifier.padding(horizontal = 12.dp)) {
             OutlinedTextField(q, { q = it }, singleLine = true, label = { Text(t("Search components (${Defs.all.size})", "ابحث في المكونات (${Defs.all.size})")) }, leadingIcon = { Icon(Icons.Default.Search, null) }, modifier = Modifier.fillMaxWidth())
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-                val cats = listOf("all" to t("All", "الكل"), "board" to t("Boards", "اللوحات"), "out" to t("Outputs & displays", "المخرجات والشاشات"), "sensor" to t("Sensors", "الحساسات"), "in" to t("Input, motors, extras", "إدخال ومحركات وإضافات"))
+                val cats = listOf("all" to t("All", "الكل"), "board" to t("Boards", "اللوحات"), "out" to t("Outputs & displays", "المخرجات والشاشات"), "sensor" to t("Sensors", "الحساسات"), "pas" to t("Passive & power", "سلبية وطاقة"), "in" to t("Input, motors, extras", "إدخال ومحركات وإضافات"))
                 items(cats) { (k, l) -> FilterChip(cat == k, { cat = k }, { Text(l) }) }
             }
             LazyColumn(Modifier.heightIn(max = 460.dp)) {

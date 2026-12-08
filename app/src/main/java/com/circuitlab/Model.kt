@@ -70,12 +70,28 @@ object Defs {
         std("servo", "in", "Servo SG90", "محرك Servo SG90", 100f, 80f, "SIG", "VCC", "GND"),
         std("dcmotor", "in", "DC Motor", "محرك DC", 70f, 70f, "+", "-"),
         std("stepper", "in", "Stepper Motor", "محرك خطوي", 90f, 90f, "IN1", "IN2", "IN3", "IN4", "VCC", "GND"),
-        lr("res220", "in", "Resistor 220Ω", "مقاومة 220Ω", 70f, 24f, "1", "2"),
-        lr("res10k", "in", "Resistor 10kΩ", "مقاومة 10kΩ", 70f, 24f, "1", "2"),
-        std("breadboard", "in", "Breadboard (bus)", "لوحة تجارب", 220f, 40f, "P1", "P2", "P3", "P4", "P5", "P6"),
+        lr("res220", "pas", "Resistor 220Ω", "مقاومة 220Ω", 70f, 24f, "1", "2"),
+        lr("res10k", "pas", "Resistor 10kΩ", "مقاومة 10kΩ", 70f, 24f, "1", "2"),
+        std("breadboard", "pas", "Breadboard (bus)", "لوحة تجارب", 220f, 40f, "P1", "P2", "P3", "P4", "P5", "P6"),
         std("rtc", "in", "RTC DS3231", "ساعة RTC", 80f, 60f, "VCC", "GND", "SDA", "SCL"),
         std("sdcard", "in", "SD Card Reader", "قارئ بطاقة SD", 90f, 70f, "VCC", "GND", "MISO", "MOSI", "SCK", "CS"),
-        std("bt", "in", "Bluetooth HC-05", "بلوتوث HC-05", 80f, 60f, "VCC", "GND", "TX", "RX")
+        std("bt", "in", "Bluetooth HC-05", "بلوتوث HC-05", 80f, 60f, "VCC", "GND", "TX", "RX"),
+        lr("res1k", "pas", "Resistor 1kΩ", "مقاومة 1kΩ", 70f, 24f, "1", "2"),
+        lr("res4k7", "pas", "Resistor 4.7kΩ", "مقاومة 4.7kΩ", 70f, 24f, "1", "2"),
+        std("cap_elec", "pas", "Electrolytic Capacitor 100µF", "مكثف إلكتروليتي 100µF", 40f, 70f, "+", "-"),
+        lr("cap_cer", "pas", "Ceramic Capacitor 100nF", "مكثف سيراميك 100nF", 40f, 30f, "1", "2"),
+        lr("diode", "pas", "Diode 1N4007", "دايود 1N4007", 60f, 24f, "A", "K"),
+        std("npn", "pas", "NPN Transistor 2N2222", "ترانزستور NPN 2N2222", 50f, 60f, "B", "C", "E"),
+        std("battery9v", "pas", "9V Battery", "بطارية 9 فولت", 60f, 90f, "+", "-"),
+        std("battery_aa", "pas", "4×AA Battery Holder (6V)", "حامل بطاريات 4×AA", 120f, 56f, "+", "-"),
+        std("led_white", "out", "White LED", "LED أبيض", 44f, 70f, "A", "K"),
+        std("led_orange", "out", "Orange LED", "LED برتقالي", 44f, 70f, "A", "K"),
+        std("led_bar", "out", "LED Bar Graph (10)", "شريط LED (10)", 130f, 40f, "L1", "L2", "L3", "L4", "L5", "L6", "L7", "L8", "L9", "L10", "GND"),
+        std("l298n", "out", "L298N Motor Driver", "قنطرة محركات L298N", 150f, 90f, "ENA", "IN1", "IN2", "IN3", "IN4", "ENB", "OUT1", "OUT2", "OUT3", "OUT4", "12V", "GND", "5V"),
+        std("lm35", "sensor", "LM35 Temperature", "حساس حرارة LM35", 50f, 60f, "VCC", "OUT", "GND"),
+        std("rain", "sensor", "Rain Sensor", "حساس مطر", 60f, 70f, "VCC", "GND", "AO"),
+        std("touch", "sensor", "Touch Sensor TTP223", "حساس لمس TTP223", 60f, 50f, "VCC", "OUT", "GND"),
+        std("vibration", "sensor", "Vibration Sensor SW-420", "حساس اهتزاز SW-420", 60f, 50f, "VCC", "GND", "DO")
     )
     val byId = all.associateBy { it.id }
 }
@@ -95,6 +111,10 @@ fun ctls(id: String): List<Ctl> = when (id) {
     "ir" -> listOf(Ctl("m", "Signal", "إشارة", 0f, 1f, 0f, 1))
     "flame" -> listOf(Ctl("m", "Flame detected", "لهب مكتشف", 0f, 1f, 0f, 1))
     "hall" -> listOf(Ctl("m", "Magnet near", "مغناطيس قريب", 0f, 1f, 0f, 1))
+    "touch" -> listOf(Ctl("m", "Touched", "ملموس", 0f, 1f, 0f, 1))
+    "vibration" -> listOf(Ctl("m", "Vibration", "اهتزاز", 0f, 1f, 0f, 1))
+    "lm35" -> listOf(Ctl("v", "Temperature (°C)", "الحرارة (°C)", 0f, 150f, 25f))
+    "rain" -> listOf(Ctl("v", "Wetness", "البلل", 0f, 1023f, 100f))
     "button" -> listOf(Ctl("p", "Press and hold", "اضغط باستمرار", 0f, 1f, 0f, 2))
     "switch" -> listOf(Ctl("p", "Switch ON", "تشغيل المفتاح", 0f, 1f, 0f, 1))
     "joystick" -> listOf(Ctl("x", "X axis", "المحور X", 0f, 1023f, 512f), Ctl("y", "Y axis", "المحور Y", 0f, 1023f, 512f), Ctl("p", "Press", "ضغط", 0f, 1f, 0f, 2))
@@ -323,6 +343,141 @@ void loop() {
     noTone(BUZZ);
     digitalWrite(LED, LOW);
   }
+}
+"""),    Preset("Night Light (LDR)", "إضاءة ليلية (LDR)", { c ->
+        val u = c.put("uno", 40f, 260f); val l = c.put("ldr", 40f, 70f); val r = c.put("res220", 140f, 110f); val e = c.put("led_white", 230f, 80f)
+        c.link(l, "VCC", u, "5V_T", WireColors[1]); c.link(l, "GND", u, "GND_T", WireColors[5]); c.link(l, "AO", u, "A0", WireColors[3])
+        c.link(u, "D9", r, "1", WireColors[2]); c.link(r, "2", e, "A", WireColors[2]); c.link(e, "K", u, "GND_T", WireColors[5])
+    }, """const int LDR = A0, LED = 9;
+
+void setup() {
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int light = analogRead(LDR);
+  int b = map(light, 0, 1023, 255, 0);
+  analogWrite(LED, b);
+  Serial.println(light);
+  delay(100);
+}
+"""),
+    Preset("MQ-2 Gas Alarm", "إنذار غاز MQ-2", { c ->
+        val u = c.put("uno", 40f, 260f); val g = c.put("mq2", 40f, 70f); val z = c.put("buzzer", 170f, 90f); val l = c.put("led_red", 250f, 60f)
+        c.link(g, "VCC", u, "5V_T", WireColors[1]); c.link(g, "GND", u, "GND_T", WireColors[5]); c.link(g, "AO", u, "A0", WireColors[3])
+        c.link(z, "+", u, "D8", WireColors[4]); c.link(z, "-", u, "GND_T", WireColors[5]); c.link(l, "A", u, "D13", WireColors[6]); c.link(l, "K", u, "GND_T", WireColors[5])
+    }, """const int GAS = A0, BUZZ = 8, LED = 13;
+const int LIMIT = 600;
+
+void setup() {
+  pinMode(BUZZ, OUTPUT);
+  pinMode(LED, OUTPUT);
+  Serial.begin(9600);
+}
+
+void loop() {
+  int gas = analogRead(GAS);
+  Serial.print("Gas: ");
+  Serial.println(gas);
+  if (gas > LIMIT) {
+    tone(BUZZ, 2000);
+    digitalWrite(LED, HIGH);
+  } else {
+    noTone(BUZZ);
+    digitalWrite(LED, LOW);
+  }
+  delay(200);
+}
+"""),
+    Preset("L298N DC Motor + Pot", "محرك DC عبر L298N + مقاومة متغيرة", { c ->
+        val u = c.put("uno", 40f, 280f); val d = c.put("l298n", 60f, 60f); val m = c.put("dcmotor", 240f, 40f); val b = c.put("battery9v", 330f, 40f); val p = c.put("pot", 140f, 480f)
+        c.link(d, "ENA", u, "D5", WireColors[2]); c.link(d, "IN1", u, "D8", WireColors[3]); c.link(d, "IN2", u, "D9", WireColors[6]); c.link(d, "GND", u, "GND_T", WireColors[5])
+        c.link(d, "OUT1", m, "+", WireColors[4]); c.link(d, "OUT2", m, "-", WireColors[5]); c.link(b, "+", d, "12V", WireColors[1]); c.link(b, "-", d, "GND", WireColors[5])
+        c.link(p, "VCC", u, "5V", WireColors[1]); c.link(p, "SIG", u, "A0", WireColors[3]); c.link(p, "GND", u, "GND", WireColors[5])
+    }, """const int ENA = 5, IN1 = 8, IN2 = 9;
+
+void setup() {
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+}
+
+void loop() {
+  int v = analogRead(A0);
+  analogWrite(ENA, v / 4);
+  delay(20);
+}
+"""),
+    Preset("7-Segment Counter", "عداد 7-Segment", { c ->
+        val u = c.put("uno", 40f, 260f); val s = c.put("seg7", 120f, 60f)
+        val pins = listOf("a", "b", "c", "d", "e", "f", "g")
+        pins.forEachIndexed { i, n -> c.link(s, n, u, "D${i + 2}", WireColors[i % WireColors.size]) }
+        c.link(s, "COM", u, "GND_T", WireColors[5])
+    }, """const int segPins[7] = {2, 3, 4, 5, 6, 7, 8};
+const byte digits[10] = {0x3F, 0x06, 0x5B, 0x4F, 0x66, 0x6D, 0x7D, 0x07, 0x7F, 0x6F};
+
+void show(int n) {
+  for (int i = 0; i < 7; i++) {
+    digitalWrite(segPins[i], (digits[n] >> i) & 1);
+  }
+}
+
+void setup() {
+  for (int i = 0; i < 7; i++) pinMode(segPins[i], OUTPUT);
+}
+
+void loop() {
+  for (int n = 0; n < 10; n++) {
+    show(n);
+    delay(800);
+  }
+}
+"""),
+    Preset("NeoPixel Chase", "مطاردة ألوان NeoPixel", { c ->
+        val u = c.put("uno", 40f, 260f); val n = c.put("neopixel", 100f, 100f)
+        c.link(n, "DIN", u, "D6", WireColors[2]); c.link(n, "5V", u, "5V_T", WireColors[1]); c.link(n, "GND", u, "GND_T", WireColors[5])
+    }, """#include <Adafruit_NeoPixel.h>
+
+Adafruit_NeoPixel strip(8, 6, NEO_GRB + NEO_KHZ800);
+
+void setup() {
+  strip.begin();
+  strip.setBrightness(50);
+}
+
+void loop() {
+  for (int i = 0; i < 8; i++) {
+    strip.clear();
+    strip.setPixelColor(i, strip.Color(0, 150, 255));
+    strip.show();
+    delay(100);
+  }
+}
+"""),
+    Preset("OLED Hello", "شاشة OLED", { c ->
+        val u = c.put("uno", 40f, 200f); val o = c.put("oled", 100f, 400f)
+        c.link(o, "GND", u, "GND", WireColors[5]); c.link(o, "VCC", u, "5V", WireColors[1]); c.link(o, "SDA", u, "A4", WireColors[3]); c.link(o, "SCL", u, "A5", WireColors[2])
+    }, """#include <Adafruit_SSD1306.h>
+
+Adafruit_SSD1306 display(128, 64, &Wire, -1);
+
+void setup() {
+  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
+  display.clearDisplay();
+  display.setTextSize(2);
+  display.setTextColor(WHITE);
+  display.setCursor(10, 10);
+  display.println("Hello!");
+  display.setTextSize(1);
+  display.println("Circuit Lab");
+  display.drawRect(0, 0, 128, 64, WHITE);
+  display.display();
+}
+
+void loop() {
 }
 """)
 )

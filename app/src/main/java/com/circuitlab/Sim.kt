@@ -42,7 +42,7 @@ class Sim {
         for (w in ws) uni("${w.a}:${w.ap}", "${w.b}:${w.bp}")
         for (c in cs) {
             val id = c.def.id
-            if (id == "res220" || id == "res10k" || id == "breadboard") for (i in 1 until c.def.pins.size) uni("${c.id}:0", "${c.id}:$i")
+            if (id in setOf("res220", "res10k", "res1k", "res4k7", "diode", "breadboard")) for (i in 1 until c.def.pins.size) uni("${c.id}:0", "${c.id}:$i")
             if (c.def.board) for (pre in listOf("GND", "5V")) {
                 val ix = c.def.pins.indices.filter { c.def.pins[it].name.startsWith(pre) }
                 for (k in 1 until ix.size) uni("${c.id}:${ix[0]}", "${c.id}:${ix[k]}")
@@ -67,13 +67,26 @@ class Sim {
     private fun pinNum(c: Comp, nm: String): Int =
         if (nm[0] == 'D') nm.substring(1).toIntOrNull() ?: -1 else if (nm[0] == 'A') c.def.base + (nm.substring(1).toIntOrNull() ?: 0) else -1
 
-    fun level(n: Int): Double? {
+    fun level(n: Int, hop: Int = 0): Double? {
         if (n < 0) return null
         val m = g.mem[n] ?: return null
         var best: Double? = null
         for ((c, i) in m) {
-            if (!c.def.board) continue
             val nm = c.def.pins[i].name
+            if (c.def.id == "battery9v" || c.def.id == "battery_aa") { if (nm == "-") { return 0.0 } else { best = maxOf(best ?: 0.0, 1.0) }; continue }
+            if (c.def.id == "l298n") {
+                if (nm == "GND") return 0.0
+                if (nm == "12V" || nm == "5V") best = maxOf(best ?: 0.0, 1.0)
+                else if (nm.startsWith("OUT") && hop < 2) {
+                    val sup = (level(pn(c, "12V"), hop + 1) ?: 0.0) > 0.5
+                    val idx = nm.last()
+                    val inp = level(pn(c, "IN$idx"), hop + 1) ?: 0.0
+                    val en = level(pn(c, if (idx <= '2') "ENA" else "ENB"), hop + 1) ?: 1.0
+                    if (sup) best = maxOf(best ?: 0.0, inp * en)
+                }
+                continue
+            }
+            if (!c.def.board) continue
             if (nm.startsWith("GND")) return 0.0
             if (nm.startsWith("5V") || nm == "VIN") best = maxOf(best ?: 0.0, 1.0)
             else if (nm.startsWith("3V3")) best = maxOf(best ?: 0.0, 0.66)
@@ -95,9 +108,10 @@ class Sim {
     fun dWrite(p: Int, v: Int) { if (mode[p] != 1) mode[p] = 1; dout[p] = v }
     private fun sensorRaw(c: Comp, pin: String): Float? = when (c.def.id) {
         "pot" -> if (pin == "SIG") c.v("v") else null
-        "ldr", "soil", "mq2", "water", "sound" -> if (pin == "AO") c.v("v") else null
+        "ldr", "soil", "mq2", "water", "sound", "rain" -> if (pin == "AO") c.v("v") else null
         "tmp36" -> if (pin == "OUT") ((c.v("v") * 0.01f + 0.5f) / 5f * 1023f) else null
-        "pir", "ir", "flame", "hall" -> if (pin == "OUT" || pin == "DO") c.v("m") * 1023f else null
+        "lm35" -> if (pin == "OUT") (c.v("v") * 0.01f / 5f * 1023f) else null
+        "pir", "ir", "flame", "hall", "touch", "vibration" -> if (pin == "OUT" || pin == "DO") c.v("m") * 1023f else null
         "joystick" -> when (pin) { "VRX" -> c.v("x"); "VRY" -> c.v("y"); "SW" -> if (c.v("p") > 0.5f) 0f else 1023f; else -> null }
         "encoder" -> when (pin) { "SW" -> if (c.v("p") > 0.5f) 0f else 1023f; "CLK", "DT" -> 0f; else -> null }
         else -> null
